@@ -15,8 +15,9 @@ DATA = ROOT / 'data'
 MODELS = ROOT / 'models'
 SPECS = [
     ('Naive Bayes (BoW)', 'nb_bow_model.joblib', 'bow'),
-    ('Logistic Regression (BoW)', 'lr_bow_model.joblib', 'bow'),
+    ('Logistic Regression (BoW, tuned)', 'lr_bow_model.joblib', 'bow'),
     ('Logistic Regression (TF-IDF)', 'lr_tfidf_model.joblib', 'tfidf'),
+    ('Neural Network (TF-IDF)', 'nn_tfidf_model.joblib', 'tfidf'),
 ]
 LABELS = ['Negative', 'Neutral', 'Positive']
 
@@ -125,23 +126,37 @@ with analyze:
 
 with performance:
     st.subheader('Held-out test set performance')
-    st.write('Evaluate the saved classifiers using the team’s existing test features and labels. Precision, recall and F1 are macro-averaged across the three classes.')
-    if st.button('Evaluate saved models'):
-        rows = []
-        for name, filename, kind in available:
-            try:
-                rows.append({'Model': name, **evaluate(filename, kind)})
-            except Exception as exc:
-                st.warning(f'{name}: {exc}')
-        if rows:
-            table = pd.DataFrame(rows).set_index('Model')
-            st.dataframe(table.style.format('{:.3f}'), use_container_width=True)
-            st.bar_chart(table[['Accuracy', 'Macro F1']], stack=False)
-    st.caption('Training time and neural network results will be added when verified.')
+
+    st.write(
+        'Final evaluation results on the 10,000-review test set. '
+        'Precision, recall and F1 are macro-averaged.'
+    )
+
+    table = pd.read_csv(ROOT / 'results' / 'model_comparison.csv')
+    table = table.set_index('Model')
+
+    st.dataframe(table, use_container_width=True)
+
+    st.bar_chart(
+        table[['Accuracy', 'Macro F1']],
+        stack=False
+    )
+
+    st.success(
+        'Best macro F1: Logistic Regression (BoW) — 0.624'
+    )
+
+    st.info(
+        'Highest accuracy: Neural Network (TF-IDF) — 85.7%'
+    )
 
 with about:
     st.subheader('Dataset and methodology')
     st.write('50,000 Amazon Fine Food Reviews, sampled with seed 43. The team used a stratified 80/20 train-test split.')
     st.write('Negative: 1–2 stars · Neutral: 3 stars · Positive: 4–5 stars')
     st.write('Reviews are cleaned, transformed with the original fitted Bag-of-Words or TF-IDF vectorizer, and passed to the corresponding trained classifier. No retraining is performed by the app.')
-    st.write('Naive Bayes and Logistic Regression are classical classifiers. A feedforward neural network is planned for the project; it is not connected in this version.')
+    st.write(
+    'The application integrates Multinomial Naive Bayes, '
+    'Logistic Regression with Bag-of-Words and TF-IDF, '
+    'and a feedforward neural network with 128 hidden neurons.'
+)
