@@ -90,8 +90,16 @@ The project uses a sample of 50,000 reviews with random seed 43 and a stratified
 
 The dataset is imbalanced, with approximately 78% positive reviews. All four models struggle with neutral sentiment, negation, and mixed opinions.
 
+
 ## Deployment
 
-Deployment platform: Streamlit Community Cloud.
+The application is deployed on Streamlit Community Cloud.
 
-Live application URL: Pending deployment.
+**Live Application:** [INSERT YOUR STREAMLIT URL]
+
+**Official Project Repository:**
+https://github.com/osu-cse3521-autumn2026/cse3521-sentiment-analysis
+
+The application is hosted from a personal fork due to
+the course organization's OAuth access restrictions.
+
